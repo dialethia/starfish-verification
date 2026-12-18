@@ -2,9 +2,11 @@
 
 *dialethia · 18 December 2026*
 
+[Read on X](https://x.com/i/article/2133776853601267712) · [Join the discussion](https://x.com/0xDialethia/status/2133780172180705321) · [Download the v1.0 release](https://github.com/dialethia/starfish-verification/releases/tag/v1.0)
+
 The first number I looked for was two. The more revealing number was zero.
 
-Starfish, Tacit’s private payments system, uses two proof systems to check a block. Its Ethereum contract records how many verifiers it started with. That number stays the same even if one of them is later disabled.
+[Starfish](https://tacit.finance/starfish/), [Tacit](https://tacit.finance/)’s private payments system, uses two proof systems to check a block. Its Ethereum contract records how many verifiers it started with. That number stays the same even if one of them is later disabled.
 
 So when I checked the Starfish beta deployment, I wanted to know what the contract would actually accept. **At Ethereum block 26,654,420, both verifiers had to approve the same public values. The disabled mask was zero, and neither verifier was scheduled for removal.**
 
@@ -20,9 +22,11 @@ In Starfish beta, the answer at the block I checked was Ziren, a hash-based veri
 
 ## Two proofs for the same decision
 
-Credit for this design goes to z0r0z and the Tacit contributors. Their [technical notes](https://github.com/z0r0z/tacit/blob/a790a4fe36dcb554da3b54f58ab88335d0958c87/contracts/starfish/SOUNDNESS.md) explain what each component is trusted to do. My contribution was to check that design against a particular deployment.
+Tacit’s [technical notes](https://github.com/z0r0z/tacit/blob/a790a4fe36dcb554da3b54f58ab88335d0958c87/contracts/starfish/SOUNDNESS.md) explain what each component is trusted to do. I checked how the beta deployment implements that design.
 
 A Starfish block bundles private payments into a proposed change to the ledger. The Ethereum contract checks the public values describing that change. The beta deployment has two ways to verify the computation.
+
+![At Ethereum block 26,654,420, Ziren and SP1 checked the same public values. Both had to accept for a Starfish block to land.](assets/two-proofs.png)
 
 | Verifier | What it relies on |
 |---|---|
@@ -68,6 +72,10 @@ This check covers one beta deployment at one block. It gives no system-wide guar
 The [reproduction guide](snapshot/README.md) includes an offline replay and an optional fresh historical read. The [recorded evidence](snapshot/evidence.json) separates 60 contract calls from 42 code reads per provider. No wallet or transaction is needed.
 
 The first version of the evidence package missed an important detail. It recorded the target block hash without saving what the providers reported as finalized. On a later capture, dRPC and Blast agreed on all 102 readings and both reported a finalized head 160 blocks above the target. That is provider-reported evidence. I did not independently verify Ethereum consensus or state proofs.
+
+## Acknowledgements
+
+Credit for Starfish’s dual-proof design goes to [z0r0z](https://github.com/z0r0z) ([@z0r0zzz](https://x.com/z0r0zzz)) and the [Tacit contributors](https://github.com/z0r0z/tacit). For more on the system, see the [Starfish documentation](https://tacit.finance/starfish/docs/) and Tacit’s updates on [@tacitfi](https://x.com/tacitfi).
 
 **Disclosure.** I’ve contributed to Tacit. I used Codex to prepare the assessment and Claude in a separate workspace to reproduce the reads and builds, challenge the claims and review the revisions. The review caught the missing finality record and a historical data provider that had stopped serving the required reads. Both issues were addressed. This is an AI-assisted deployment check, with no professional security audit or project endorsement implied. The work did not independently rebuild the guest programs, validate the trusted setup or prove either proof system sound.
 

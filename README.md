@@ -8,17 +8,17 @@ The first number I looked for was two. The more revealing number was zero.
 
 [Starfish](https://tacit.finance/starfish/), [Tacit](https://tacit.finance/)’s private payments system, uses two proof systems to check a block. Its Ethereum contract records how many verifiers it started with. That number stays the same even if one of them is later disabled.
 
-So when I checked the Starfish beta deployment, I wanted to know what the contract would actually accept. **At Ethereum block 26,654,420, both verifiers had to approve the same public values. The disabled mask was zero, and neither verifier was scheduled for removal.**
-
-That distinction matters because one of those verifiers depends on BN254.
+For anyone holding funds in a private payment pool, the stakes are straightforward. A proof helps establish that someone is entitled to spend the money they’re claiming. If a pool relies on that proof alone and accepts a forgery, it could pay out funds the claimant never owned.
 
 ## Why I looked
 
 On 6 December, the [Ethereum Foundation warned](https://blog.ethereum.org/2026/12/06/bn254-security-warning) that applications should treat BN254 as insecure even against classical attackers. It asked teams using the curve to reassess their other lines of defence. [ETHBEAT’s tracker](https://ethbeat.org/privacy/bn254-flows) gives a sense of how many privacy applications have a stake in that question.
 
-For someone evaluating a particular system, finding BN254 in the source is a useful first step. The next question is more specific. **If the BN254 verifier accepted an invalid claim, what else would still have to accept it before the contract could update its state?**
+Consider [Tacit Pay](https://ethbeat.org/privacy/projects/tacit-pay), Tacit’s earlier private ETH pool. As ETHBEAT documents, it checks spending proofs using Groth16 over BN254. The pool and verifier are immutable. Replacing that verifier requires a new pool. **If you hold funds in Tacit Pay, Starfish’s additional checks don’t extend to those funds.**
 
-In Starfish beta, the answer at the block I checked was Ziren, a hash-based verifier.
+Starfish also uses BN254. So I wanted to know whether a false acceptance by its BN254 verifier alone could get an invalid block through.
+
+**At Ethereum block 26,654,420, the answer was no.** Ziren, a hash-based verifier, also had to approve the same public values. The disabled mask was zero, and neither verifier was scheduled for removal.
 
 ## Two proofs for the same decision
 
@@ -53,7 +53,9 @@ I also rebuilt the landing contract, both verifier wrappers and the Praxis verif
 
 ## Why the date matters
 
-The two verifiers have different retirement conditions. [Governance can schedule a removal](https://github.com/z0r0z/tacit/blob/a790a4fe36dcb554da3b54f58ab88335d0958c87/contracts/starfish/src/TacitBlocksV2.sol#L624-L673) with seven days’ notice. Removing Ziren also requires the chain to be retired and stalled with overdue work in its queue. A successful block cancels a pending Ziren removal. At least one verifier must remain.
+Which verifier is removed matters. Removing Ziren would leave SP1’s BN254-based proof as the only block proof required. Removing SP1 would leave the hash-based Ziren proof in place.
+
+[Governance can schedule a removal](https://github.com/z0r0z/tacit/blob/a790a4fe36dcb554da3b54f58ab88335d0958c87/contracts/starfish/src/TacitBlocksV2.sol#L624-L673) with seven days’ notice. Removing Ziren also requires the chain to be retired and stalled with overdue work in its queue. A successful block cancels a pending Ziren removal. At least one verifier must remain.
 
 A future reader could therefore see the same contract address, the same code and the same count of two, yet face a different set of proof requirements. That’s why I’d include **the active verifier set and any scheduled changes** in every published assessment of a system like this.
 

@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "solady": "^0.1.26",
+    "solc": "^0.8.39"
+  }
+}
